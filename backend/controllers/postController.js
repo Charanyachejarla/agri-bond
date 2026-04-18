@@ -117,7 +117,10 @@ export const getPosts = async (req, res) => {
 const processedPosts = await Promise.all(
   posts.map(async (post) => {
     let translatedText = post.textOriginal;
-    let translatedPoll = post.poll;  // ✅ NEW: Poll variable
+    let translatedPoll = post.poll;
+
+    // 🔥 NEW: translate comments
+    let translatedComments = [];
 
     if (post.originalLanguage !== targetLanguage) {
       translatedText = await translateText(
@@ -125,14 +128,14 @@ const processedPosts = await Promise.all(
         targetLanguage
       );
 
-      // ✅ NEW: Translate poll question & options
-      if (post.poll) {
+      // ✅ POLL TRANSLATION (your existing code)
+       if (post.poll) {
         try {
           const translatedQuestion = await translateText(
             post.poll.question,
             targetLanguage
           );
-          
+
           const translatedOptions = await Promise.all(
             post.poll.options.map(async (opt) => ({
               text: await translateText(opt.text, targetLanguage),
@@ -144,17 +147,68 @@ const processedPosts = await Promise.all(
             question: translatedQuestion,
             options: translatedOptions
           };
-        } catch (pollError) {
-          console.error("POLL TRANSLATION ERROR:", pollError);
-          // Keep original poll if translation fails
+        } catch (err) {
+          console.error("POLL TRANSLATION ERROR:", err);
         }
       }
+
+      // ✅ 🔥 COMMENT TRANSLATION (NEW)
+      translatedComments = await Promise.all(
+        post.comments.map(async (c) => {
+          let translatedCommentText = c.text;
+
+          try {
+            translatedCommentText = await translateText(
+              c.text,
+              targetLanguage
+            );
+          } catch (err) {
+            console.log("COMMENT TRANSLATION ERROR:", err);
+          }
+
+          // 🔥 translate replies also
+          const translatedReplies = await Promise.all(
+            (c.replies || []).map(async (r) => {
+              let translatedReplyText = r.text;
+
+              try {
+                translatedReplyText = await translateText(
+                  r.text,
+                  targetLanguage
+                );
+              } catch (err) {}
+
+              return {
+                ...r._doc,
+                translatedText: translatedReplyText || r.text
+              };
+            })
+          );
+
+          return {
+            ...c._doc,
+            translatedText: translatedCommentText || c.text,
+            replies: translatedReplies
+          };
+        })
+      );
+    } else {
+      // 🔥 if same language → still return comments properly
+      translatedComments = post.comments.map(c => ({
+        ...c._doc,
+        translatedText: c.text,
+        replies: (c.replies || []).map(r => ({
+          ...r._doc,
+          translatedText: r.text
+        }))
+      }));
     }
 
     return {
       ...post._doc,
       translatedText: translatedText || post.textOriginal,
-      poll: translatedPoll || post.poll,  // ✅ NEW: Send translated poll
+      poll: translatedPoll || post.poll,
+      comments: translatedComments, // 🔥 IMPORTANT
       currentUserId: user._id.toString()
     };
   })

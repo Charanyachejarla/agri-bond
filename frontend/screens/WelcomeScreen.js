@@ -115,6 +115,9 @@ const verifyOTP = async () => {
 
     const result = await confirmation.confirm(otp);
     const idToken = await result.user.getIdToken();
+    
+     console.log("ID TOKEN:", idToken);
+     console.log("API URL:", API_URL);
 
     const res = await axios.post(
       `${API_URL}/api/user/check-user`,
@@ -157,7 +160,7 @@ if (res.data.exists) {
           { <FirebaseRecaptchaVerifierModal
             ref={recaptchaVerifier}
             firebaseConfig={firebaseConfig}
-            attemptInvisibleVerification={true}
+            //attemptInvisibleVerification={true}
           /> }
         </View>
 

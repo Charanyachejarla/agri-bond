@@ -3,7 +3,7 @@
     "name": "agri-bond",
     "slug": "agri-bond",
     "scheme": "agribond",
-    "owner": "nandini_9121",
+    "owner": "charanya_chejarla",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -33,18 +33,18 @@
       "expo-web-browser",
       "expo-font",
       [
-    "expo-build-properties",
-    {
-      "android": {
-        "compileSdkVersion": 34,
-        "targetSdkVersion": 34
-      }
-    }
-  ]
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 34,
+            "targetSdkVersion": 34
+          }
+        }
+      ]
     ],
     "extra": {
       "eas": {
-        "projectId": "7aad57ea-0ef1-4ae4-b995-be1e163736e6"
+        "projectId": "3c227478-d172-40af-a8ba-25bdb8010297"
       }
     }
   }

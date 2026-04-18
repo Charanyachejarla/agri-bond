@@ -28,6 +28,8 @@ const PostCard = ({ post, viewMode, userLanguage, idToken,onDelete,showDelete })
   const navigation = useNavigation();
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(false);
+  const [translatedMap, setTranslatedMap] = useState({});
+const [showOriginalMap, setShowOriginalMap] = useState({});
   const liked = updatedPost?.likes?.some(
   id => id?.toString() === updatedPost?.currentUserId?.toString()
 );
@@ -117,7 +119,7 @@ const handleDeletePost = async () => {
 
     // 🔥 remove from UI
     if (onDelete) {
-      onDelete(updatedpost._id);
+      onDelete(updatedPost._id);
       
     }
 
@@ -149,6 +151,33 @@ const handleDeletePost = async () => {
       setLoading(false);
     }
   };
+  const handleTranslate = async (id, text) => {
+  try {
+    const idToken = await auth.currentUser.getIdToken();
+
+    const { data } = await axios.post(
+      `${API_URL}/api/translate`,
+      {
+        idToken,
+        text,
+        targetLang: userLanguage
+      }
+    );
+
+    setTranslatedMap(prev => ({
+      ...prev,
+      [id]: data.text
+    }));
+
+    setShowOriginalMap(prev => ({
+      ...prev,
+      [id]: false
+    }));
+
+  } catch (err) {
+    console.log("TRANSLATE ERROR:", err.message);
+  }
+};
   const handleLikeComment = async (commentId) => {
     console.log("LIKE COMMENT CLICKED:", commentId);
   const idToken = await auth.currentUser.getIdToken();
@@ -198,19 +227,34 @@ const handleReply = async () => {
   try {
     const idToken = await auth.currentUser.getIdToken();
 
+    // 🔥 preserve translated poll
+    const currentTranslatedPoll = { ...updatedPost.poll };
+
     const { data } = await axios.post(`${API_URL}/api/posts/vote`, {
       idToken,
       postId: updatedPost._id,
-      optionIndex:selectedOption === index ? null :  index
+      optionIndex: selectedOption === index ? null : index
     });
 
-    setUpdatedPost(data); // ✅ ONLY THIS
+    // 🔥 merge votes without losing translation
+    const mergedOptions = currentTranslatedPoll.options.map((opt, i) => ({
+      ...opt,
+      votes: data.poll.options[i].votes
+    }));
+
+    setUpdatedPost({
+      ...data,
+      translatedText: updatedPost.translatedText || data.translatedText,
+      poll: {
+        question: currentTranslatedPoll.question,
+        options: mergedOptions
+      }
+    });
 
   } catch (err) {
     console.log("POLL ERROR:", err.response?.data || err.message);
   }
 };
-
   // ✅ SHARE
   const handleShare = async () => {
     await Share.share({
@@ -465,6 +509,11 @@ const handleReply = async () => {
         const isCommentLiked = (c.likes || []).some(
           id => id.toString() === updatedPost.currentUserId
         );
+                   const isOriginal = showOriginalMap[c._id];
+const displayText =
+  isOriginal || !translatedMap[c._id]
+    ? c.text
+    : translatedMap[c._id];
 
         return (
           <View key={i} style={{ marginBottom: 10 }}>
@@ -475,17 +524,39 @@ const handleReply = async () => {
             </Text>
 
             {/* TEXT */}
-            <Text>
-              {c.text.split(/(@\w+)/g).map((part, index) =>
-                part.startsWith("@") ? (
-                  <Text key={index} style={{ color: "#1976d2" }}>
-                    {part}
-                  </Text>
-                ) : (
-                  part
-                )
-              )}
-            </Text>
+
+
+<Text>
+  {displayText.split(/(@\w+)/g).map((part, index) =>
+    part.startsWith("@") ? (
+      <Text key={index} style={{ color: "#1976d2" }}>
+        {part}
+      </Text>
+    ) : (
+      part
+    )
+  )}
+</Text>
+{!translatedMap[c._id] ? (
+  <TouchableOpacity onPress={() => handleTranslate(c._id, c.text)}>
+    <Text style={{ color: "#1976d2" }}>Translate</Text>
+  </TouchableOpacity>
+) : (
+  <TouchableOpacity
+    onPress={() =>
+      setShowOriginalMap(prev => ({
+        ...prev,
+        [c._id]: !prev[c._id]
+      }))
+    }
+  >
+    <Text style={{ color: "#1976d2" }}>
+      {showOriginalMap[c._id]
+        ? "Show Translated"
+        : "Show Original"}
+    </Text>
+  </TouchableOpacity>
+)}
 
             {/* ACTIONS */}
             <View style={{ flexDirection: "row", gap: 15, marginTop: 5 }}>
@@ -515,14 +586,63 @@ const handleReply = async () => {
             </View>
 
             {/* REPLIES */}
-            {c.replies?.map((r, idx) => (
-              <View key={idx} style={{ marginLeft: 20, marginTop: 5 }}>
-                <Text style={{ fontWeight: "bold" }}>
-                  {r.user?.name || "User"}
-                </Text>
-                <Text>{r.text}</Text>
-              </View>
-            ))}
+           {c.replies?.map((r, idx) => {
+
+  // ✅ MOVE HERE
+  const replyId = r._id || `${c._id}-${idx}`;
+  const isOriginal = showOriginalMap[replyId];
+
+  const displayText =
+    isOriginal || !translatedMap[replyId]
+      ? r.text
+      : translatedMap[replyId];
+
+  return (
+    <View key={idx} style={{ marginLeft: 20, marginTop: 5 }}>
+
+      <Text style={{ fontWeight: "bold" }}>
+        {r.user?.name || "User"}
+      </Text>
+
+      <Text>
+        {displayText.split(/(@\w+)/g).map((part, index) =>
+          part.startsWith("@") ? (
+            <Text key={index} style={{ color: "#1976d2" }}>
+              {part}
+            </Text>
+          ) : (
+            part
+          )
+        )}
+      </Text>
+
+      {/* TRANSLATE BUTTON */}
+      {!translatedMap[replyId] ? (
+        <TouchableOpacity onPress={() => handleTranslate(replyId, r.text)}>
+          <Text style={{ color: "#1976d2" }}>
+            Translate
+          </Text>
+        </TouchableOpacity>
+      ) : (
+        <TouchableOpacity
+          onPress={() =>
+            setShowOriginalMap(prev => ({
+              ...prev,
+              [replyId]: !prev[replyId]
+            }))
+          }
+        >
+          <Text style={{ color: "#1976d2" }}>
+            {showOriginalMap[replyId]
+              ? "Show Translated"
+              : "Show Original"}
+          </Text>
+        </TouchableOpacity>
+      )}
+
+    </View>
+  );
+})}
 
           </View>
         );
