@@ -1,14 +1,51 @@
 {
+  "cli": {
+    "version": ">= 14.0.0",
+    "appVersionSource": "local"
+  },
   "build": {
     "preview": {
+      "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://agri-bond-qrud.onrender.com",
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyDudT-7QJ1djzbQRdyyyh4iScPfSg7HpiQ",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "agri-bond-7df79.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "agri-bond-7df79",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:152976416129:web:e7ea9adb6012fe5e53dc80",
+        "EXPO_PUBLIC_FIREBASE_ANDROID_API_KEY": "AIzaSyB36OFlffjlFj_AVrTCNcdk6xm3tzrpyfw",
+        "EXPO_PUBLIC_FIREBASE_ANDROID_APP_ID": "1:152976416129:android:6d14f4738d33b8f453dc80",
+        "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "152976416129",
+        "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET": "agri-bond-7df79.firebasestorage.app",
+        "EXPO_PUBLIC_FIREBASE_DATABASE_URL": "https://agri-bond-7df79.firebaseio.com"
       }
     },
     "production": {
+      "autoIncrement": true,
+      "channel": "production",
       "android": {
-        "buildType": "apk"
+        "buildType": "app-bundle"
+      },
+      "ios": {
+        "resourceClass": "m-medium"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://agri-bond-qrud.onrender.com",
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyDudT-7QJ1djzbQRdyyyh4iScPfSg7HpiQ",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "agri-bond-7df79.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "agri-bond-7df79",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:152976416129:web:e7ea9adb6012fe5e53dc80",
+        "EXPO_PUBLIC_FIREBASE_ANDROID_API_KEY": "AIzaSyB36OFlffjlFj_AVrTCNcdk6xm3tzrpyfw",
+        "EXPO_PUBLIC_FIREBASE_ANDROID_APP_ID": "1:152976416129:android:6d14f4738d33b8f453dc80",
+        "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "152976416129",
+        "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET": "agri-bond-7df79.firebasestorage.app",
+        "EXPO_PUBLIC_FIREBASE_DATABASE_URL": "https://agri-bond-7df79.firebaseio.com"
       }
     }
+  },
+  "submit": {
+    "production": {}
   }
 }

@@ -7,10 +7,9 @@ import {
   StyleSheet
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import { API_URL } from "../config/api";
 import axios from "axios";
 import { useUser } from "../context/UserContext";
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 export default function ConnectionCard({ user }) {
   const { userProfile } = useUser();

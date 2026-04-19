@@ -10,11 +10,10 @@ import {
 } from 'react-native';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import { auth } from '../firebase/firebaseConfig';
+import { API_URL } from '../config/api';
+import { getAuth, deleteUser } from '@react-native-firebase/auth';
 import { useUser } from '../context/UserContext';
 import axios from 'axios';
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 const SettingsScreen = () => {
   const navigation = useNavigation();
@@ -37,7 +36,8 @@ const SettingsScreen = () => {
               setUserProfile(null);
                   // 🔥 TRY FIREBASE DELETE (optional)
     try {
-      await auth.currentUser.delete();
+      const user = getAuth().currentUser;
+      if (user) await deleteUser(user);
     } catch (firebaseError) {
       console.log("Firebase delete failed:", firebaseError.message);
     }

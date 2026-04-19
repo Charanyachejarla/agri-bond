@@ -8,10 +8,9 @@ import {
 } from "react-native";
 import { useUser } from "../context/UserContext";
 import axios from "axios";
-import { auth } from "../firebase/firebaseConfig";
+import { API_URL } from "../config/api";
+import { getAuth } from "../firebase/firebaseConfig";
 import { languages as LANGUAGES } from "../data/languages";
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 
 export default function LanguageScreen({ navigation }) {
@@ -19,7 +18,7 @@ export default function LanguageScreen({ navigation }) {
 
   const changeLanguage = async (lang) => {
     try {
-      const idToken = await auth.currentUser.getIdToken();
+      const idToken = await getAuth().currentUser.getIdToken();
 
       await axios.put(`${API_URL}/api/user/update-language/${userProfile._id}`, {
         language: lang.name,

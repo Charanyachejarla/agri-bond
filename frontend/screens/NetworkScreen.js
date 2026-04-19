@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   StyleSheet 
 } from "react-native";
+import { API_URL } from "../config/api";
 import axios from "axios";
 import UserCard from "../components/UserCard";
 import RequestCard from "../components/RequestCard";
@@ -14,9 +15,6 @@ import ConnectionCard from "../components/ConnectionCard";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useUser } from "../context/UserContext";
 import { useRef } from "react";
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
-
 
 export default function NetworkScreen({ navigation, route }) {
 

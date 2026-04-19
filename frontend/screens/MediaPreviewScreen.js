@@ -9,12 +9,12 @@ import {
   Dimensions,
   Alert,
 } from "react-native";
+import { API_URL } from "../config/api";
 import axios from "axios";
 import socket from "../services/socket";
 import { useUser } from "../context/UserContext";
 import { Ionicons } from "@expo/vector-icons";
 import { Video } from "expo-av";
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
 const { width } = Dimensions.get("window");
 
 export default function MediaPreviewScreen({ route, navigation }) {

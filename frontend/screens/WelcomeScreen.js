@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -15,18 +15,13 @@ import {
   Keyboard,
 } from "react-native";
 
-import { auth } from "../firebase/firebaseConfig";
-import firebaseConfig from "../firebase/firebaseConfig";
-import { FirebaseRecaptchaVerifierModal } from "expo-firebase-recaptcha";
-import { signInWithPhoneNumber } from "firebase/auth";
+import { API_URL } from "../config/api";
+import { getAuth, signInWithPhoneNumber } from "@react-native-firebase/auth";
 import axios from "axios";
 import { useUser } from "../context/UserContext";
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
-
 export default function WelcomeScreen({ navigation }) {
   const { setUserProfile } = useUser();
-  const recaptchaVerifier = useRef(null);
 
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
@@ -36,7 +31,6 @@ export default function WelcomeScreen({ navigation }) {
   const [timer, setTimer] = useState(0);
   const [canResend, setCanResend] = useState(false);
 
-  // 🔥 TIMER EFFECT
   useEffect(() => {
     let interval;
 
@@ -51,7 +45,6 @@ export default function WelcomeScreen({ navigation }) {
     return () => clearInterval(interval);
   }, [timer]);
 
-  // 🔥 SEND OTP
   const sendOTP = async () => {
     if (!phone || phone.length !== 10)
       return Alert.alert("Enter valid 10 digit number");
@@ -60,18 +53,12 @@ export default function WelcomeScreen({ navigation }) {
       setLoading(true);
 
       const formatted = `+91${phone}`;
-
-      const result = await signInWithPhoneNumber(
-        auth,
-        formatted,
-        recaptchaVerifier.current
-      );
+      const result = await signInWithPhoneNumber(getAuth(), formatted);
 
       setConfirmation(result);
 
       setTimer(60);
       setCanResend(false);
-
     } catch (error) {
       Alert.alert("Error", error.message);
     }
@@ -79,7 +66,6 @@ export default function WelcomeScreen({ navigation }) {
     setLoading(false);
   };
 
-  // 🔥 RESEND OTP
   const resendOTP = async () => {
     if (!canResend) return;
 
@@ -87,17 +73,11 @@ export default function WelcomeScreen({ navigation }) {
       setLoading(true);
 
       const formatted = `+91${phone}`;
-
-      const result = await signInWithPhoneNumber(
-        auth,
-        formatted,
-        recaptchaVerifier.current
-      );
+      const result = await signInWithPhoneNumber(getAuth(), formatted);
 
       setConfirmation(result);
       setTimer(60);
       setCanResend(false);
-
     } catch (error) {
       Alert.alert("Error", error.message);
     }
@@ -105,46 +85,44 @@ export default function WelcomeScreen({ navigation }) {
     setLoading(false);
   };
 
-  // 🔥 VERIFY OTP
-const verifyOTP = async () => {
-  if (!otp || otp.length !== 6)
-    return Alert.alert("Enter valid 6 digit OTP");
+  const verifyOTP = async () => {
+    if (!otp || otp.length !== 6)
+      return Alert.alert("Enter valid 6 digit OTP");
 
-  try {
-    setLoading(true);
+    try {
+      setLoading(true);
 
-    const result = await confirmation.confirm(otp);
-    const idToken = await result.user.getIdToken();
-    
-     console.log("ID TOKEN:", idToken);
-     console.log("API URL:", API_URL);
+      const credential = await confirmation.confirm(otp);
+      if (!credential?.user) {
+        throw new Error("Sign-in did not return a user.");
+      }
 
-    const res = await axios.post(
-      `${API_URL}/api/user/check-user`,
-      { idToken }
-    );
+      const idToken = await credential.user.getIdToken();
 
-    // 🔥 IMPORTANT: SAVE USER
-    if (res.data.user) {
-      await setUserProfile(res.data.user);
+      const res = await axios.post(
+        `${API_URL}/api/user/check-user`,
+        { idToken }
+      );
+
+      if (res.data.user) {
+        await setUserProfile(res.data.user);
+      }
+
+      if (res.data.exists) {
+        navigation.reset({
+          index: 0,
+          routes: [{ name: "MainTabs" }],
+        });
+      } else {
+        navigation.navigate("CompleteProfile");
+      }
+    } catch (error) {
+      if (__DEV__) console.warn("OTP ERROR:", error);
+      Alert.alert("Invalid or Expired OTP");
     }
 
-if (res.data.exists) {
-  navigation.reset({
-    index: 0,
-    routes: [{ name: "MainTabs" }],
-  });
-} else {
-  navigation.navigate("CompleteProfile");
-}
-
-  } catch (error) {
-    console.log("OTP ERROR:", error);
-    Alert.alert("Invalid or Expired OTP");
-  }
-
-  setLoading(false);
-};
+    setLoading(false);
+  };
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
@@ -155,15 +133,6 @@ if (res.data.exists) {
       >
         <StatusBar barStyle="light-content" />
 
-        {/* Invisible Recaptcha */}
-        <View style={{ height: 0 }}>
-          { <FirebaseRecaptchaVerifierModal
-            ref={recaptchaVerifier}
-            firebaseConfig={firebaseConfig}
-            //attemptInvisibleVerification={true}
-          /> }
-        </View>
-
         <View style={styles.overlay} />
 
         <KeyboardAvoidingView
@@ -173,7 +142,6 @@ if (res.data.exists) {
         >
           <View style={styles.mainContainer}>
 
-            {/* HERO CENTER */}
             <View style={styles.heroWrapper}>
               <Text style={styles.title}>🌾AgriBond🌾</Text>
               <Text style={styles.subtitle}>
@@ -181,7 +149,6 @@ if (res.data.exists) {
               </Text>
             </View>
 
-            {/* INPUTS BOTTOM */}
             <View style={styles.inputSection}>
               {!confirmation ? (
                 <>
@@ -221,7 +188,6 @@ if (res.data.exists) {
                     maxLength={6}
                   />
 
-                  {/* TIMER */}
                   {timer > 0 ? (
                     <Text style={styles.timerText}>
                       OTP expires in 00:

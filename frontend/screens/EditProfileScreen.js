@@ -10,12 +10,11 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useUser } from "../context/UserContext";
+import { API_URL } from "../config/api";
 import axios from "axios";
 
 import statesData from "../assets/states-districts.json";
 import { languages } from "../data/languages";
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 export default function EditProfileScreen({ navigation }) {
   const { userProfile, setUserProfile } = useUser();

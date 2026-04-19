@@ -16,12 +16,11 @@ import { Ionicons, MaterialIcons, FontAwesome5 } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { Video } from "expo-av";
 import axios from "axios";
-import { auth } from "../firebase/firebaseConfig";
+import { API_URL } from "../config/api";
+import { getAuth } from "../firebase/firebaseConfig";
 import { useUser } from "../context/UserContext";
 import { useNavigation } from "@react-navigation/native";
 
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 export default function AddPost() {
   const navigation = useNavigation();
@@ -124,7 +123,7 @@ const handlePost = async () => {
 
     setIsPosting(true); // 🔥 START LOADING
 
-    const idToken = await auth.currentUser.getIdToken();
+    const idToken = await getAuth().currentUser.getIdToken();
     const formData = new FormData();
 
     formData.append("idToken", idToken);

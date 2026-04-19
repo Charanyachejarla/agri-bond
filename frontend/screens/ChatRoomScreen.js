@@ -12,6 +12,7 @@ import {
   SafeAreaView,
   Keyboard,
 } from "react-native";
+import { API_URL } from "../config/api";
 import axios from "axios";
 import socket from "../services/socket";
 import { useUser } from "../context/UserContext";
@@ -20,8 +21,6 @@ import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { Alert } from "react-native";
 import { Video } from "expo-av";
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 export default function ChatRoomScreen({ route, navigation }) {
   const { chatId, user } = route.params;

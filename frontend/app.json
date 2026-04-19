@@ -15,9 +15,15 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nandini_9121.agribond"
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
     },
     "android": {
+      "versionCode": 1,
+      "googleServicesFile": "./firebase/google-services.json",
       "softwareKeyboardLayoutMode": "resize",
       "package": "com.nandini_9121.agribond",
       "adaptiveIcon": {
@@ -30,14 +36,18 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
+      "@react-native-firebase/app",
+      "@react-native-firebase/auth",
       "expo-web-browser",
       "expo-font",
       [
         "expo-build-properties",
         {
           "android": {
-            "compileSdkVersion": 34,
-            "targetSdkVersion": 34
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 35,
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": false
           }
         }
       ]

@@ -6,7 +6,10 @@
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "build:android": "eas build --platform android --profile production",
+    "build:ios": "eas build --platform ios --profile production",
+    "apk:release": "cd android && ./gradlew assembleRelease && echo \"APK: $(pwd)/app/build/outputs/apk/release/app-release.apk\""
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
@@ -25,7 +28,6 @@
     "expo-clipboard": "~8.0.8",
     "expo-document-picker": "~14.0.8",
     "expo-file-system": "~19.0.21",
-    "expo-firebase-recaptcha": "^2.3.1",
     "expo-font": "~14.0.11",
     "expo-haptics": "~15.0.8",
     "expo-image-picker": "~17.0.10",
@@ -33,7 +35,6 @@
     "expo-sharing": "~14.0.8",
     "expo-status-bar": "~3.0.9",
     "expo-web-browser": "~15.0.10",
-    "firebase": "^12.12.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-native": "0.81.5",
@@ -50,5 +51,9 @@
     "react-native-worklets": "0.5.1",
     "socket.io-client": "^4.8.3"
   },
-  "private": true
+  "devDependencies": {
+    "babel-plugin-transform-remove-console": "^6.9.4"
+  },
+  "private": true,
+  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
 }

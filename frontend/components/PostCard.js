@@ -11,12 +11,11 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { Video } from "expo-av";
 import axios from "axios";
-import { auth } from "../firebase/firebaseConfig";
+import { API_URL } from "../config/api";
+import { getAuth } from "../firebase/firebaseConfig";
 import { KeyboardAvoidingView, Platform } from "react-native";
 import { FlatList, Dimensions, Modal } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 const PostCard = ({ post, viewMode, userLanguage, idToken,onDelete,showDelete }) => {
 
@@ -89,7 +88,7 @@ const [showAllComments, setShowAllComments] = useState(false);
   };
 });
 
-    const idToken = await auth.currentUser.getIdToken();
+    const idToken = await getAuth().currentUser.getIdToken();
 
     const { data } = await axios.post(`${API_URL}/api/posts/like`, {
       idToken,
@@ -102,7 +101,7 @@ const [showAllComments, setShowAllComments] = useState(false);
    // setLiked(prev => !prev);
 
   } catch (err) {
-    console.log("LIKE ERROR:", err.response?.data || err.message);
+    console.warn("LIKE ERROR:", err.response?.data || err.message);
   } finally {
     setLoading(false);
   }
@@ -110,8 +109,7 @@ const [showAllComments, setShowAllComments] = useState(false);
 //delete post
 const handleDeletePost = async () => {
   try {
-    const idToken = await auth.currentUser.getIdToken();
-      console.log("DELETING POST ID:", post._id); //
+    const idToken = await getAuth().currentUser.getIdToken();
     await axios.post(`${API_URL}/api/posts/delete`, {
       idToken,
       postId: post._id,
@@ -124,7 +122,7 @@ const handleDeletePost = async () => {
     }
 
   } catch (err) {
-    console.log("DELETE ERROR:", err.response?.data || err.message);
+    console.warn("DELETE ERROR:", err.response?.data || err.message);
   }
 };
 
@@ -134,7 +132,7 @@ const handleDeletePost = async () => {
 
     try {
       setLoading(true);
-      const idToken = await auth.currentUser.getIdToken();
+      const idToken = await getAuth().currentUser.getIdToken();
 
       const { data } = await axios.post(`${API_URL}/api/posts/comment`, {
         idToken,
@@ -146,14 +144,14 @@ const handleDeletePost = async () => {
       setComment("");
 
     } catch (err) {
-      console.log("COMMENT ERROR:", err.response?.data || err.message);
+      console.warn("COMMENT ERROR:", err.response?.data || err.message);
     } finally {
       setLoading(false);
     }
   };
   const handleTranslate = async (id, text) => {
   try {
-    const idToken = await auth.currentUser.getIdToken();
+    const idToken = await getAuth().currentUser.getIdToken();
 
     const { data } = await axios.post(
       `${API_URL}/api/translate`,
@@ -175,12 +173,11 @@ const handleDeletePost = async () => {
     }));
 
   } catch (err) {
-    console.log("TRANSLATE ERROR:", err.message);
+    console.warn("TRANSLATE ERROR:", err.message);
   }
 };
   const handleLikeComment = async (commentId) => {
-    console.log("LIKE COMMENT CLICKED:", commentId);
-  const idToken = await auth.currentUser.getIdToken();
+  const idToken = await getAuth().currentUser.getIdToken();
 
   const { data } = await axios.post(
     `${API_URL}/api/posts/comment/like`,
@@ -190,8 +187,7 @@ const handleDeletePost = async () => {
   setUpdatedPost(data);
 };
 const handleDeleteComment = async (commentId) => {
-  console.log("DELETE CLICKED:", commentId);
-  const idToken = await auth.currentUser.getIdToken();
+  const idToken = await getAuth().currentUser.getIdToken();
 
   const { data } = await axios.post(
     `${API_URL}/api/posts/comment/delete`,
@@ -204,8 +200,7 @@ const [replyText, setReplyText] = useState("");
 const [replyTo, setReplyTo] = useState(null);
 
 const handleReply = async () => {
-   console.log("REPLY CLICKED:", replyTo, replyText);
-  const idToken = await auth.currentUser.getIdToken();
+  const idToken = await getAuth().currentUser.getIdToken();
   
 
   const { data } = await axios.post(
@@ -225,7 +220,7 @@ const handleReply = async () => {
   // ✅ POLL
  const handleVote = async (index) => {
   try {
-    const idToken = await auth.currentUser.getIdToken();
+    const idToken = await getAuth().currentUser.getIdToken();
 
     // 🔥 preserve translated poll
     const currentTranslatedPoll = { ...updatedPost.poll };
@@ -252,7 +247,7 @@ const handleReply = async () => {
     });
 
   } catch (err) {
-    console.log("POLL ERROR:", err.response?.data || err.message);
+    console.warn("POLL ERROR:", err.response?.data || err.message);
   }
 };
   // ✅ SHARE
@@ -570,7 +565,6 @@ const displayText =
 
               {/* REPLY */}
               <TouchableOpacity onPress={() => {
-  console.log("REPLY CLICKED:", c._id);
   setReplyTo(c._id.toString());
 }}>
                 <Text style={{ color: "#1976d2" }}>Reply</Text>

@@ -13,10 +13,9 @@ import { Picker } from "@react-native-picker/picker";
 import statesData from "../assets/states-districts.json";
 import { languages } from "../data/languages";
 import axios from "axios";
-import { getAuth } from "firebase/auth";
+import { API_URL } from "../config/api";
+import { getAuth } from "../firebase/firebaseConfig";
 import { useUser } from "../context/UserContext";
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 export default function CompleteProfileScreen({ navigation }) {
   const { userProfile, setUserProfile } = useUser();
@@ -33,12 +32,10 @@ export default function CompleteProfileScreen({ navigation }) {
     if (!name || !state || !district || !language)
       return Alert.alert("Fill all fields");
 
-    const auth = getAuth();
-    const user = auth.currentUser;
+    const user = getAuth().currentUser;
     const idToken = await user.getIdToken();
 
     const selectedLanguage = languages.find(l => l.name === language);
-  console.log("STEP 1");
     await axios.post(`${API_URL}/api/user/complete-profile`, {
       idToken,
       name,
@@ -47,7 +44,6 @@ export default function CompleteProfileScreen({ navigation }) {
       language,
       languageCode: selectedLanguage.code
     });
-    console.log("STEP 2");
 setUserProfile({
   ...userProfile,
   name,
@@ -56,9 +52,7 @@ setUserProfile({
   language,
   languageCode: selectedLanguage.code
 });
-  console.log("STEP 4 - User Profile Updated in Context");
     navigation.navigate("MainTabs");
-    console.log("STEP 5 - Navigation to MainTabs")
   } catch (error) {
     console.error("Error saving profile:", error);
     Alert.alert("Error", "Failed to save profile");

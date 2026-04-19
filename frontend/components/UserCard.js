@@ -1,10 +1,9 @@
+import { API_URL } from "../config/api";
 import axios from "axios";
 import React from "react";
 import { View, Text, TouchableOpacity, Image, StyleSheet } from "react-native";
 import { useUser } from "../context/UserContext";
 import { useNavigation } from "@react-navigation/native";
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 export default function UserCard({ user, reload }) {
   const { userProfile } = useUser();

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "152976416129",
+    "project_id": "agri-bond-7df79",
+    "storage_bucket": "agri-bond-7df79.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:152976416129:android:6d14f4738d33b8f453dc80",
+        "android_client_info": {
+          "package_name": "com.nandini_9121.agribond"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB36OFlffjlFj_AVrTCNcdk6xm3tzrpyfw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -14,12 +14,11 @@ import {
 import { Feather } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import axios from "axios";
-import { auth } from "../firebase/firebaseConfig";
+import { API_URL } from "../config/api";
+import { getAuth } from "../firebase/firebaseConfig";
 import { useUser } from "../context/UserContext";
 import PostCard from "../components/PostCard";
 import { useNavigation } from "@react-navigation/native";
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 export default function HomeScreen() {
   const {userProfile} = useUser();
@@ -52,7 +51,7 @@ export default function HomeScreen() {
     try {
       setLoading(true);
 
-      const idToken = await auth.currentUser.getIdToken();
+      const idToken = await getAuth().currentUser.getIdToken();
 
       const res = await axios.post(
         `${API_URL}/api/posts/all`,

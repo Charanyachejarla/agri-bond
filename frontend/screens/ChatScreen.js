@@ -10,7 +10,7 @@ import {
 import axios from "axios";
 import { useUser } from "../context/UserContext";
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
+const API_URL = "https://agri-bond-qrud.onrender.com";
 
 export default function ChatsScreen({ navigation }) {
   const { userProfile } = useUser();
@@ -126,11 +126,10 @@ import {
   Image,
   StyleSheet,
 } from "react-native";
+import { API_URL } from "../config/api";
 import axios from "axios";
 import { useUser } from "../context/UserContext";
 import socket from "../services/socket";
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 export default function ChatsScreen({ navigation }) {
   const { userProfile } = useUser();
